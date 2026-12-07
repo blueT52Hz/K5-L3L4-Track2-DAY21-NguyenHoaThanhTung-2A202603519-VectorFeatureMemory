@@ -2,7 +2,7 @@
 
 Họ tên: Nguyễn Hoa Thanh Tùng · MSSV: 2A202603519 · Mã học viên (`--team`): `2A202603519`
 
-Máy đo: CPU _(điền)_, số lõi _(điền)_, RAM _(điền)_, hệ điều hành _(điền)_, compose dùng (`compose.yaml` hay thêm `compose.small.yaml`): _(điền)_
+Máy đo dùng Intel Xeon E5-2682 v4 @ 2,50 GHz, 16 lõi vật lý, 32 bộ xử lý logic, RAM 32 GiB và Windows 10 Pro. Lab dùng `compose.yaml`, ghim PostgreSQL vào CPU 0–3.
 
 Quy ước: mọi con số phải có trong `results/`. Ghi đường dẫn tệp và dòng (hoặc tham số) sau mỗi số. 3–5 trang, memo Phần E tối đa 1 trang.
 
@@ -12,18 +12,27 @@ Bộ sinh tạo 200.000 giao dịch. Tỷ lệ gian lận là 0,297% so với 0,
 
 ## Phần A: ngân sách SLO
 
-**A1.** Bảng chia ngân sách 100 ms:
+**A1. Ngân sách thiết kế cho một lượt phê duyệt**
 
 | Bước trong luồng phê duyệt | Ước lượng (ms) | Lý do |
 |---|---:|---|
-| _(điền)_ | _(điền)_ | _(điền)_ |
-| Tra vector | ≤ 25 (p99) | _(điền)_ |
+| Mạng và cổng dịch vụ | 20 | Nhận yêu cầu và trả quyết định cho bên gọi |
+| Lấy dữ liệu và tạo đặc trưng | 15 | Đọc trạng thái tài khoản tại thời điểm phê duyệt |
+| Tra vector | 25 | Tìm giao dịch tương tự để bổ sung tín hiệu gian lận |
+| Luật nghiệp vụ và mô hình | 20 | Kết hợp tín hiệu, chấm điểm và quyết định |
+| Ghi quyết định | 10 | Ghi kết quả để đối soát |
+| Dự phòng | 10 | Hấp thụ dao động ở hàng đợi và giữa các dịch vụ |
+| **Tổng** | **100** | |
 
-Vì sao SLO đặt trên p99 chứ không phải trung bình: _(điền)_
+Các khoản còn lại chiếm 75 ms, để lại 25 ms cho bước tra vector. SLO p99 ≤ 25 ms yêu cầu ít nhất 99% lượt tra hoàn tất trong ngân sách này. Một số ít truy vấn rất chậm vẫn có thể kéo dài thời gian chờ duyệt thẻ dù độ trễ trung bình thấp. Các khoản trên là ngân sách đề xuất. Cần đo p99 toàn luồng để kiểm chứng vì phân vị của các bước không cộng trực tiếp được.
 
-**A2.** p50 và p99 của exact search trên PaySim (`results/fraud.csv`, dòng `index=none`): _(điền)_. Có cần ANN ở quy mô này không, và từ quy mô nào thì bắt buộc: _(điền)_
+**A2. Tra cứu chính xác trên PaySim.** Với 1 client và khoảng 70.000 giao dịch trong bộ nhớ, truy vấn top-10 có p50 **22,529 ms** và p99 **37,726 ms**. Quét toàn bảng đã vượt ngân sách p99 ngay ở quy mô đang đo. Nếu giữ phần cứng và cách truy vấn, cần chuyển sang ANN hoặc giảm chi phí quét để đạt SLO. Giả sử độ trễ tăng tuyến tính theo số dòng, ngưỡng 25 ms rơi vào khoảng **46.000 dòng** (70.000 × 25 / 37,726). Đây là ngoại suy từ một điểm đo ở tải đơn. Chi phí cố định và tỷ lệ dữ liệu nằm trong cache có thể làm ngưỡng thực tế thay đổi. [Số đo PaySim, dòng `index=none, setting=exact`](../results/fraud.csv)
 
-**A3.** Đầu gối trong `results/ramp.csv` và `results/ramp.png`: _(điền)_. Kiểm `L=X*R` so với `conc`: _(điền)_. Số replica cho 2 000 TPS giờ cao điểm, kèm cách tính: _(điền)_
+**A3. Tải đồng thời trên Cohere.** Với `pg-hnsw` và `ef_search=40`, đường cong có đầu gối ở khoảng **8 client**. Từ 4 lên 8 client, thông lượng tăng từ 1.202,7 lên 1.888,3 QPS. Tăng tiếp lên 16 client chỉ đạt 1.812,5 QPS, trong khi p99 tăng từ 9,61 lên 21,29 ms. Mức 32 client là điểm đo đầu tiên vượt SLO, với p99 38,13 ms. Cả bảy mức tải đều ghi nhận 0 lỗi. [Các dòng `conc=1…64`](../results/ramp.csv) · [Đồ thị QPS và p99 theo tải](../results/ramp.png)
+
+Kiểm định luật Little bằng **độ trễ trung bình** tính theo giây. Trước đầu gối, 1.202,7 × 0,00333 ≈ 4,00 truy vấn đang xử lý, khớp 4 client. Tại đầu gối, 1.888,3 × 0,00424 ≈ 8,01, khớp 8 client của bộ phát tải vòng kín. [Các dòng `conc=4,8`](../results/ramp.csv)
+
+Giả sử mỗi giao dịch tra vector một lần, tải chia đều và các replica có tài nguyên độc lập như máy đo. Lấy điểm 8 client có p99 9,61 ms, số replica ước tính cho 2.000 TPS là **⌈2.000 / 1.888,3⌉ = 2**, tương ứng khoảng 1.000 truy vấn/s mỗi replica. Đây là ước lượng cho tải đọc từ một replica trên Cohere. Cần đo toàn hệ thống để xác nhận p99 khi có cân bằng tải và lưu lượng giao dịch thực. [Điểm vận hành `conc=8`](../results/ramp.csv)
 
 ## Phần B: index và đánh đổi
 
