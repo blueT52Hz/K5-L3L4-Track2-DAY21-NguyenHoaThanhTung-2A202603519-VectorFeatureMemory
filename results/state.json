@@ -1,34 +1,4 @@
 {
-  "pg": {
-    "engine": "pg-halfvec",
-    "build": {},
-    "metrics": {
-      "load_s": 0.0,
-      "build_s": 107.4,
-      "plan_uses_index": true,
-      "table_mb": 380.8,
-      "index_mb": 185.6,
-      "live_rows": 95000,
-      "dead_rows": 0,
-      "mem_mb": 934.4
-    },
-    "ts": "2026-12-07 21:19:12"
-  },
-  "qdrant": {
-    "engine": "qd-binary",
-    "build": {},
-    "metrics": {
-      "load_s": 11.2,
-      "build_s": 7.1,
-      "disk_mb": 884.0,
-      "live_rows": 95000,
-      "indexed": 95000,
-      "segments": 2,
-      "status": "green",
-      "mem_mb": 887.6
-    },
-    "ts": "2026-12-07 21:21:17"
-  },
   "faiss": {
     "engine": "faiss-ivfpq",
     "build": {
@@ -49,5 +19,42 @@
       "mem_mb": null
     },
     "ts": "2026-12-07 14:26:40"
+  },
+  "qdrant": {
+    "engine": "qd-int8",
+    "build": {
+      "m": "16",
+      "ef_construct": "64"
+    },
+    "metrics": {
+      "load_s": 15.3,
+      "build_s": 14.1,
+      "disk_mb": 755.0,
+      "live_rows": 95000,
+      "indexed": 95000,
+      "segments": 2,
+      "status": "green",
+      "mem_mb": 580.8
+    },
+    "ts": "2026-12-07 22:35:50"
+  },
+  "pg": {
+    "engine": "pg-hnsw",
+    "build": {
+      "m": "16",
+      "ef_construction": "64"
+    },
+    "metrics": {
+      "load_s": 0.0,
+      "build_s": 117.4,
+      "plan_uses_index": true,
+      "table_mb": 380.8,
+      "index_mb": 371.1,
+      "live_rows": 95000,
+      "dead_rows": 0,
+      "mem_mb": 930.0
+    },
+    "ts": "2026-12-07 23:00:15",
+    "dirty": true
   }
 }
