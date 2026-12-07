@@ -1,0 +1,46 @@
+[
+  {
+    "params": {
+      "refine": 1,
+      "nprobe": 64
+    },
+    "warm_s": 20,
+    "load": {
+      "n": 6532,
+      "qps": 816.5,
+      "mean_ms": 9.82,
+      "p50_ms": 9.65,
+      "p95_ms": 11.49,
+      "p99_ms": 13.48,
+      "p99_ms_exact": 13.478666449999976,
+      "conc": 8,
+      "errors": 0,
+      "error_sample": [],
+      "littles_L": 8.02,
+      "server_cores": null,
+      "throttled_pct": null
+    }
+  },
+  {
+    "params": {
+      "refine": 4,
+      "nprobe": 64
+    },
+    "warm_s": 20,
+    "load": {
+      "n": 6432,
+      "qps": 804.0,
+      "mean_ms": 9.96,
+      "p50_ms": 9.75,
+      "p95_ms": 11.79,
+      "p99_ms": 15.3,
+      "p99_ms_exact": 15.301840379999991,
+      "conc": 8,
+      "errors": 0,
+      "error_sample": [],
+      "littles_L": 8.01,
+      "server_cores": null,
+      "throttled_pct": null
+    }
+  }
+]

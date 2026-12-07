@@ -1,0 +1,22 @@
+{
+  "params": {
+    "oversampling": "16",
+    "ef": "64"
+  },
+  "warm_s": 15,
+  "load": {
+    "n": 20318,
+    "qps": 2539.8,
+    "mean_ms": 3.15,
+    "p50_ms": 2.99,
+    "p95_ms": 4.0,
+    "p99_ms": 5.0,
+    "p99_ms_exact": 5.001448999999999,
+    "conc": 8,
+    "errors": 0,
+    "error_sample": [],
+    "littles_L": 8.0,
+    "server_cores": 2.76,
+    "throttled_pct": 0.0
+  }
+}

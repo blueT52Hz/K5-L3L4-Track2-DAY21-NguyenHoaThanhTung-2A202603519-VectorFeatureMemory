@@ -1,0 +1,21 @@
+{
+  "engine": "faiss-ivfpq",
+  "build": {
+    "nlist": "300",
+    "m": "48",
+    "nbits": "8"
+  },
+  "metrics": {
+    "load_s": 0.0,
+    "build_s": 18.6,
+    "plan_uses_index": true,
+    "index_mb": 6.0,
+    "refine_mb": 278.3,
+    "file_mb": 285.0,
+    "live_rows": 95000,
+    "dead_rows": 0,
+    "code_bytes": 48,
+    "mem_mb": null
+  },
+  "ts": "2026-12-07 14:23:04"
+}
