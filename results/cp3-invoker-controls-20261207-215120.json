@@ -1,0 +1,14 @@
+[
+  {
+    "probe": "invoker_view",
+    "branch": 18,
+    "visible_rows": 1864,
+    "foreign_rows": 0
+  },
+  {
+    "probe": "invoker_function",
+    "branch": 18,
+    "visible_rows": 2,
+    "foreign_rows": 0
+  }
+]

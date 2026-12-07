@@ -2,11 +2,11 @@
 
 Họ tên: Nguyễn Hoa Thanh Tùng · MSSV: 2A202603519 · Mã học viên (`--team`): `2A202603519`
 
-Máy đo dùng Intel Xeon E5-2682 v4 @ 2,50 GHz, 16 lõi vật lý, 32 bộ xử lý logic, RAM 32 GiB và Windows 10 Pro. Lab dùng `compose.yaml`, ghim PostgreSQL vào CPU 0–3.
+Máy đo dùng Intel Xeon E5-2682 v4 @ 2,50 GHz, 16 lõi vật lý, 32 bộ xử lý logic, RAM 32 GiB và Windows 10 Pro. Lab dùng `compose.yaml`, ghim PostgreSQL vào CPU 0-3.
 
-Quy ước: mọi con số phải có trong `results/`. Ghi đường dẫn tệp và dòng (hoặc tham số) sau mỗi số. 3–5 trang, memo Phần E tối đa 1 trang.
+Quy ước: mọi con số phải có trong `results/`. Ghi đường dẫn tệp và dòng (hoặc tham số) sau mỗi số. 3-5 trang, memo Phần E tối đa 1 trang.
 
-## CP0 — kiểm tra dữ liệu chi nhánh
+## CP0 - kiểm tra dữ liệu chi nhánh
 
 Bộ sinh tạo 200.000 giao dịch. Tỷ lệ gian lận là 0,297% so với 0,296% trong tập PaySim tham chiếu. Khoảng cách KS giữa hai phân phối log(1 + số tiền) là 0,0053 cho giao dịch hợp lệ và 0,0324 cho giao dịch gian lận. Theo chỉ số này, bộ sinh tái hiện phân phối số tiền của nhóm hợp lệ sát hơn. [Đầu ra của `bank-prepare`, mục `branch.rows` và `branch.fidelity`](../results/bank-prepare.json)
 
@@ -36,7 +36,7 @@ Giả sử mỗi giao dịch tra vector một lần, tải chia đều và các 
 
 ## Phần B: index và đánh đổi
 
-**B1. Chi phí đạt recall@10 ≥ 0,90 trên Cohere.** Mỗi dòng chọn mức tìm kiếm nhỏ nhất đã đo vượt ngưỡng. Recall dùng bộ láng giềng chính xác làm chuẩn. QPS được đo với 8 client vòng kín. [Số đo theo engine và tham số](../results/sweep.csv) · [Đường cong recall–QPS](../results/pareto.png)
+**B1. Chi phí đạt recall@10 ≥ 0,90 trên Cohere.** Mỗi dòng chọn mức tìm kiếm nhỏ nhất đã đo vượt ngưỡng. Recall dùng bộ láng giềng chính xác làm chuẩn. QPS được đo với 8 client vòng kín. [Số đo theo engine và tham số](../results/sweep.csv) · [Đường cong recall-QPS](../results/pareto.png)
 
 | Engine | Tham số build | Build (s) | Đĩa (MiB) | RAM container (MiB) | Tham số tìm kiếm | Recall@10 | QPS |
 |---|---|---:|---:|---:|---|---:|---:|
@@ -88,31 +88,67 @@ IVF-PQ và VectorChord đều chọn cụm trước khi xét ứng viên. PQ chi
 | IVFFlat | lists=265, probes=4 | 0,9990 | 1,0000 | 0,8913 | 0,9795 | 3,641 |
 
 - **B3a. Kết quả thiếu hàng xóm.** Với HNSW `m=16, ef_search=5`, fill bằng 0,50 ở k=10. Giới hạn tập ứng viên ở 5 khiến truy vấn chỉ trả trung bình 5 hàng xóm. SQL vẫn thành công vì `LIMIT 10` chỉ quy định số dòng tối đa. Trong vận hành, theo dõi cả tỷ lệ truy vấn trả dưới k dòng và phân phối số hàng xóm thực nhận theo cấu hình. Chỉ đếm exception sẽ bỏ sót các truy vấn thiếu kết quả. [PaySim, dòng `m=16,ef_construction=64 / hnsw.ef_search=5`](../results/fraud.csv)
-- **B3b. Recall và khả năng bắt gian lận.** Exact có recall 1,0000 và catch@1% 0,8915. Qua hai lần build HNSW dày (m=16, ef_construction=64), thu hẹp ef_search xuống 5 làm recall giảm **50,87–52,49 điểm phần trăm** so với exact, nhưng catch chỉ giảm **1,01–3,51 điểm**. Với đồ thị thưa (m=4, ef_construction=16) và ef_search=40, fill vẫn bằng 1; recall giảm **9,97–12,90 điểm**, còn catch giảm **0,73–1,35 điểm**. Ở cùng ef_search=40, cả hai lượt build đồ thị thưa đều cho recall thấp hơn đồ thị dày; khoảng catch của hai cấu hình chồng lấn. Riêng m=16, ef_search=5, catch đã dao động 2,50 điểm giữa hai lần build. Hai lượt đủ để thấy recall và catch biến động khác nhau, nhưng chưa đủ để xếp hạng catch khi chênh lệch nhỏ. [Các dòng HNSW có `ef_search=5,40` và dòng exact](../results/fraud.csv)
+- **B3b. Recall và khả năng bắt gian lận.** Exact có recall 1,0000 và catch@1% 0,8915. Qua hai lần build HNSW dày (m=16, ef_construction=64), thu hẹp ef_search xuống 5 làm recall giảm **50,87-52,49 điểm phần trăm** so với exact, nhưng catch chỉ giảm **1,01-3,51 điểm**. Với đồ thị thưa (m=4, ef_construction=16) và ef_search=40, fill vẫn bằng 1; recall giảm **9,97-12,90 điểm**, còn catch giảm **0,73-1,35 điểm**. Ở cùng ef_search=40, cả hai lượt build đồ thị thưa đều cho recall thấp hơn đồ thị dày; khoảng catch của hai cấu hình chồng lấn. Riêng m=16, ef_search=5, catch đã dao động 2,50 điểm giữa hai lần build. Hai lượt đủ để thấy recall và catch biến động khác nhau, nhưng chưa đủ để xếp hạng catch khi chênh lệch nhỏ. [Các dòng HNSW có `ef_search=5,40` và dòng exact](../results/fraud.csv)
 
   Điểm gian lận dùng nhãn của hàng xóm với trọng số nghịch đảo khoảng cách. Bỏ lỡ một số hàng xóm xa có thể làm recall giảm mạnh mà điểm gian lận ít đổi nếu các hàng xóm gần nhất vẫn mang cùng nhãn. Nên giám sát cả catch tại ngân sách 1% cảnh báo nhầm để bảo vệ mục tiêu nghiệp vụ và recall@10 để phát hiện chất lượng truy hồi suy giảm sớm.
-- **B3c. Chi phí ở quy mô lớn.** Trên 70.119 giao dịch, exact có p99 37,726 ms, vượt ngân sách 25 ms. HNSW m=16, ef_search=40 đạt 2,521–2,699 ms qua hai lần build, với catch@1% từ 0,8749 đến 0,8864. ANN tạo dư địa về độ trễ với chi phí duy trì chỉ mục và khả năng bỏ sót hàng xóm. Nếu thời gian quét tăng tuyến tính theo số dòng, 100 triệu giao dịch cho ước lượng 37,726 ms × 100.000.000 / 70.119 ≈ **54 giây** mỗi truy vấn. Đây là phép ngoại suy để thấy quy mô chi phí; kích thước cache, I/O và cách phân mảnh có thể làm kết quả thực tế khác đi. [Các dòng `index=none` và `m=16, ef_search=40`](../results/fraud.csv)
+- **B3c. Chi phí ở quy mô lớn.** Trên 70.119 giao dịch, exact có p99 37,726 ms, vượt ngân sách 25 ms. HNSW m=16, ef_search=40 đạt 2,521-2,699 ms qua hai lần build, với catch@1% từ 0,8749 đến 0,8864. ANN tạo dư địa về độ trễ với chi phí duy trì chỉ mục và khả năng bỏ sót hàng xóm. Nếu thời gian quét tăng tuyến tính theo số dòng, 100 triệu giao dịch cho ước lượng 37,726 ms × 100.000.000 / 70.119 ≈ **54 giây** mỗi truy vấn. Đây là phép ngoại suy để thấy quy mô chi phí; kích thước cache, I/O và cách phân mảnh có thể làm kết quả thực tế khác đi. [Các dòng `index=none` và `m=16, ef_search=40`](../results/fraud.csv)
 - **B3d. Độ trôi theo tuần.** Tỷ lệ gian lận trong các giao dịch TRANSFER và CASH_OUT tăng từ 0,225% ở tuần 0 lên 2,815% ở tuần 4, dù có giảm ở tuần 1. Tỷ lệ nền thay đổi chưa đủ để kết luận catch giảm. Nếu thủ đoạn mới tạo ra các giao dịch ở xa những ca gian lận đã lưu, điểm kNN có thể thấp và hệ thống sẽ bỏ sót chúng. Cần theo dõi catch tại cùng ngân sách 1% cảnh báo nhầm theo từng tuần. SLO độ tươi của lab yêu cầu p99 thời gian từ lúc đến hạn ghi đến khi có thể tra cứu không quá 2 giây, giúp đưa ca vừa xác nhận vào bộ nhớ sớm. Thời gian chờ xác nhận nhãn vẫn cần theo dõi riêng. [Thống kê `paysim.fraud_rate_by_week`](../results/bank-prepare.json)
 
 ## Phần C: lọc theo chi nhánh và RLS
 
-Bảng Phần C (`results/branch.csv`):
+Mỗi dòng đo 300 truy vấn ở 1 client trên tập 180.000 giao dịch, k=10 và ef_search=40. Chi nhánh 1, 18 và 95 lần lượt chiếm 9,78%, 1,04% và 0,20%. Phép đo dùng các hàm truy vấn và tính chỉ số của lab với chính sách RLS đã thiết lập và kiểm tra trước. [Số đo gốc theo chi nhánh và chế độ](../results/branch.csv)
 
-| chi nhánh (tỉ lệ) | chế độ | fill | recall | p99 (ms) | `foreign_rows` | `plan` |
+| Chi nhánh | Chế độ | Fill | Recall@10 | p99 (ms) | Dòng ngoài chi nhánh | Đường truy vấn |
 |---|---|---:|---:|---:|---:|---|
-| _(điền)_ | _(điền)_ | _(điền)_ | _(điền)_ | _(điền)_ | _(điền)_ | _(điền)_ |
+| 1 | post-filter | 0,389 | 0,3707 | 3,302 | 0 | HNSW index scan |
+| 1 | iterative-strict | 1,0 | 0,9273 | 3,678 | 0 | HNSW index scan |
+| 1 | iterative-relaxed | 1,0 | 0,9367 | 4,04 | 0 | HNSW index scan |
+| 1 | exact-btree | 1,0 | 1,0 | 26,665 | 0 | btree bitmap + sort |
+| 1 | rls | 0,389 | 0,3707 | 9,878 | 0 | HNSW index scan |
+| 1 | rls-iterative | 1,0 | 0,9273 | 13,273 | 0 | HNSW index scan |
+| 1 | qdrant | 1,0 | 0,9967 | 8,696 | 0 | qdrant filtered HNSW |
+| 18 | post-filter | 0,045 | 0,0443 | 2,96 | 0 | HNSW index scan |
+| 18 | iterative-strict | 1,0 | 0,91 | 26,444 | 0 | HNSW index scan |
+| 18 | iterative-relaxed | 1,0 | 0,948 | 13,437 | 0 | HNSW index scan |
+| 18 | exact-btree | 1,0 | 1,0 | 7,242 | 0 | btree bitmap + sort |
+| 18 | rls | 0,045 | 0,0443 | 9,717 | 0 | HNSW index scan |
+| 18 | rls-iterative | 1,0 | 0,91 | 32,725 | 0 | HNSW index scan |
+| 18 | qdrant | 1,0 | 1,0 | 6,145 | 0 | qdrant payload-index scan (exact) |
+| 95 | post-filter | 1,0 | 1,0 | 3,113 | 0 | btree bitmap + sort |
+| 95 | iterative-strict | 1,0 | 1,0 | 2,84 | 0 | btree bitmap + sort |
+| 95 | iterative-relaxed | 1,0 | 1,0 | 3,272 | 0 | btree bitmap + sort |
+| 95 | exact-btree | 1,0 | 1,0 | 2,823 | 0 | btree bitmap + sort |
+| 95 | rls | 1,0 | 1,0 | 9,881 | 0 | btree bitmap + sort |
+| 95 | rls-iterative | 1,0 | 1,0 | 9,999 | 0 | btree bitmap + sort |
+| 95 | qdrant | 1,0 | 1,0 | 6,078 | 0 | qdrant payload-index scan (exact) |
 
-- **C1.** Fill kỳ vọng tính tay (`ef_search` × tỉ lệ chi nhánh) so với số đo, và vì sao kiểm thử "0 dòng lạ" chưa đủ: _(điền)_
-- **C2.** Đường planner chọn ở chi nhánh nhỏ nhất, chi phí exact-btree ở chi nhánh 10%, luật chọn đường theo kích thước chi nhánh: _(điền)_
-- **C3.** `iterative-strict` so với `iterative-relaxed`, và vì sao phải sắp xếp lại bên ngoài: _(điền)_
-- **C4.** Kết quả `leak` (`results/leak-*.json`):
+- **C1. Lọc sau HNSW.** Nếu tỷ lệ chi nhánh trong tập ứng viên gần với tỷ lệ toàn bảng, số kết quả kỳ vọng là 40 × tỷ lệ chi nhánh, còn fill xấp xỉ số đó chia 10 (tối đa 1). Với ba chi nhánh, fill dự kiến lần lượt khoảng 0,391, 0,041 và 0,008. Fill thực đo của cả post-filter và RLS lần lượt là 0,389, 0,045 và 1,000. Chi nhánh 95 dùng B-tree nên giả định lọc sau HNSW không áp dụng. Ở chi nhánh 18, màn hình thường trống: trung bình chỉ 0,45 kết quả mỗi truy vấn. Kiểm tra số dòng ngoài chi nhánh phát hiện vi phạm cách ly; cần đo thêm fill và recall để phát hiện danh sách thiếu. [Các dòng post-filter và rls](../results/branch.csv)
+- **C2. Chọn đường truy vấn.** Với 358 dòng của chi nhánh 95, PostgreSQL lọc theo B-tree rồi tính khoảng cách và sắp xếp toàn bộ tập đã lọc, nên recall đạt 1,000. Với 17.605 dòng của chi nhánh 1, exact-btree vẫn đạt recall 1,000 nhưng p99 lên 26,665 ms, vượt ngân sách 25 ms. Trên máy này, ưu tiên exact cho tập lọc cỡ vài trăm đến khoảng hai nghìn dòng; với tập lớn, dùng HNSW quét lặp nếu fill, recall và p99 cùng đạt mục tiêu. Đây là quy tắc cho dữ liệu đã đo; cần hiệu chỉnh theo số dòng khớp thực tế. [Các dòng exact-btree, iterative-strict và rls-iterative](../results/branch.csv)
+- **C3. Thứ tự kết quả.** Ở chi nhánh 18, cả strict và relaxed đều nâng fill lên 1,000. Strict cho recall 0,9100, relaxed đạt 0,9480 trong lượt này. Đánh đổi: strict đảm bảo kết quả trả ra đúng thứ tự khoảng cách tăng dần, nhưng dừng sớm hơn nên recall thấp hơn một chút; relaxed tiếp tục quét để tìm thêm ứng viên và đạt recall cao hơn, nhưng thứ tự trả ra có thể lệch (ứng viên gần hơn có thể đứng sau ứng viên xa hơn). Vì vậy bản relaxed bắt buộc phải sắp lại theo khoảng cách ở truy vấn ngoài (CTE `MATERIALIZED` rồi `ORDER BY` lại). Nếu quên bước này, danh sách vẫn đủ 10 dòng và không báo lỗi nhưng sai thứ tự gần nhất, nên giao dịch viên có thể thấy giao dịch giống nhất ở vị trí thấp hoặc bị cắt khỏi top đầu. Bước sắp lại chỉ đổi thứ tự những ứng viên đã tìm thấy, không tìm thêm ứng viên. Số p99 trong bảng chỉ là một lượt đo (ví dụ chi nhánh 18: strict 26,444 ms, relaxed 13,437 ms), chưa chạy lặp nên chưa đủ để xếp hạng hai chế độ theo tốc độ; chênh lệch recall (0,9100 so với 0,9480) cũng chỉ là một lượt. [Các dòng iterative-strict và iterative-relaxed](../results/branch.csv)
+- **C4. Kiểm tra cách ly.** Kết quả của bộ tám phép thử `python lab.py leak` (cả 8 đều khớp kỳ vọng của đề). Tổng 180.000 dòng, chi nhánh của `analyst` có 1.864 dòng. Các phép thử 3, 4, 6, 8 cố ý tạo rò rỉ nên `foreign_rows` > 0 là đúng thiết kế; các phép thử 1, 2, 5, 7 là đường an toàn hoặc bản sửa và phải bằng 0. [Kết quả `leak`](../results/leak-20261207-220825.json)
 
-| phép thử | số dòng thấy | dòng chi nhánh khác | ý nghĩa |
-|---|---:|---:|---|
-| _(điền)_ | _(điền)_ | _(điền)_ | _(điền)_ |
+| # | phép thử | số dòng thấy | dòng chi nhánh khác | ý nghĩa |
+|---|---|---:|---:|---|
+| 1 | analyst + `SET LOCAL` chi nhánh | 1.864 | 0 | Đường an toàn: chỉ thấy chi nhánh của mình |
+| 2 | analyst, quên đặt chi nhánh | 0 | 0 | Fail-closed: thiếu ngữ cảnh thì 0 dòng |
+| 3 | Pool: request trước `SET` ở phạm vi session, request sau quên đặt | 17.605 | 17.605 | Rò chéo chi nhánh: ngữ cảnh của request trước còn trên kết nối |
+| 4 | View của superuser (`security_invoker=false`) | 180.000 | 178.136 | View chạy bằng quyền owner nên bỏ qua RLS |
+| 5 | View `security_invoker=true` | 1.864 | 0 | Bản sửa: view chạy bằng quyền người gọi |
+| 6 | Hàm `SECURITY DEFINER` (top-10) | 10 | 8 | Hàm chạy bằng quyền owner nên top-k lấy toàn ngân hàng |
+| 7 | Hàm `SECURITY INVOKER` (top-10) | 2 | 0 | Bản sửa: mặc định INVOKER, chỉ 2 dòng thuộc chi nhánh |
+| 8 | Role `BYPASSRLS` (`etl_job`) | 180.000 | 178.136 | Đúng thiết kế cho ETL, nhưng phải nằm trong danh sách audit |
 
-  Cách sửa và kiểm thử CI cho từng đường lách trong bốn đường ở docs/GUIDE.md mục 2.4: _(điền)_
-- **C5.** Cơ chế bắt buộc filter `branch_id` cho Qdrant và cái giá của nó: _(điền)_
+  Bốn đường lách tương ứng với các phép thử 3, 4, 6, 8. Các kiểm tra bổ sung của riêng mình, chạy trước đó trên cùng cơ chế, cho kết quả nhất quán: [kiểm tra RLS nhiều transaction trên một kết nối](../results/cp3-rls-controls-20261207-214630.json) và [kiểm tra view và hàm](../results/cp3-invoker-controls-20261207-215120.json).
+
+  | Điểm cần bảo vệ | Biện pháp và điều kiện đạt trong CI |
+  |---|---|
+  | Connection pool | Đặt chi nhánh trong phạm vi transaction. Tái sử dụng cùng kết nối cho A rồi B, đối chiếu kết quả với tập ID được phép của từng bên. Request tiếp theo thiếu ngữ cảnh phải thấy 0 dòng, kể cả sau rollback. |
+  | View | Dùng quyền người gọi cho view nghiệp vụ. CI kiểm tra cấu hình view và đối chiếu tập ID qua view với tập ID được phép của tài khoản chi nhánh. |
+  | Hàm tra cứu | Dùng quyền người gọi và cấp quyền thực thi theo vai trò. CI xác nhận hàm chạy bằng quyền người gọi và kiểm tra cả chi nhánh lẫn số lượng kết quả top-k trên dữ liệu mẫu. |
+  | Vai trò đặc quyền | Tách tài khoản ETL khỏi tài khoản ứng dụng. CI kiểm tra vai trò ứng dụng cùng các vai trò nó có thể chuyển sang, báo lỗi nếu có quyền bỏ qua RLS hoặc quyền superuser. |
+- **C5. Cô lập truy vấn Qdrant.** Chỉ dịch vụ tra cứu được kết nối tới Qdrant. Dịch vụ xác thực danh tính, lấy chi nhánh từ quyền đã cấp phía máy chủ, từ chối yêu cầu thiếu ngữ cảnh và gắn điều kiện `branch_id` vào mọi truy vấn. CI kiểm tra cả hai chi nhánh và trường hợp người gọi truyền một chi nhánh khác. Cách này dùng chung một collection, nhưng dịch vụ trở thành nơi chịu trách nhiệm về phân quyền và phải được giám sát.
+
+  Cột plan của lab suy ra đường Qdrant từ số điểm khớp và ngưỡng cấu hình. Với 10 chiều float32, ngưỡng 100 KiB tương đương 2.560 vector. Hai chi nhánh 18 và 95 có 1.864 và 358 điểm khớp nên được phân loại quét exact qua payload index, recall bằng 1,000. Chi nhánh 1 có 17.605 điểm, được phân loại filtered HNSW, recall 0,9967. Đây cũng là cơ sở của quy tắc ở C2: chi phí quét chính xác phụ thuộc vào kích thước tập sau lọc. [Ba dòng qdrant và cột plan](../results/branch.csv)
 
 ## Phần D: cuộc đua giờ cao điểm
 
@@ -120,7 +156,7 @@ Dòng leaderboard tốt nhất (`results/leaderboard.csv`) và `results/race-*.j
 
 `insert_lag_p99_s`: _(điền)_ · `erasure_lag_p99_s`: _(điền)_ · `write_ratio`: _(điền)_
 
-Năm câu giải thích, mỗi câu dẫn số đo Phần A–C:
+Năm câu giải thích, mỗi câu dẫn số đo Phần A-C:
 1. _(điền)_
 2. _(điền)_
 3. _(điền)_
