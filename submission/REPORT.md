@@ -1,10 +1,14 @@
 # Báo cáo Lab 21: tra giao dịch tương tự trong luồng phê duyệt thẻ
 
-Họ tên: _(điền)_ · MSSV: _(điền)_ · Mã học viên (`--team`): _(điền)_
+Họ tên: Nguyễn Hoa Thanh Tùng · MSSV: 2A202603519 · Mã học viên (`--team`): `2A202603519`
 
 Máy đo: CPU _(điền)_, số lõi _(điền)_, RAM _(điền)_, hệ điều hành _(điền)_, compose dùng (`compose.yaml` hay thêm `compose.small.yaml`): _(điền)_
 
 Quy ước: mọi con số phải có trong `results/`. Ghi đường dẫn tệp và dòng (hoặc tham số) sau mỗi số. 3–5 trang, memo Phần E tối đa 1 trang.
+
+## CP0 — kiểm tra dữ liệu chi nhánh
+
+Bộ sinh tạo 200.000 giao dịch. Tỷ lệ gian lận là 0,297% so với 0,296% trong tập PaySim tham chiếu. Khoảng cách KS giữa hai phân phối log(1 + số tiền) là 0,0053 cho giao dịch hợp lệ và 0,0324 cho giao dịch gian lận. Theo chỉ số này, bộ sinh tái hiện phân phối số tiền của nhóm hợp lệ sát hơn. [Đầu ra của `bank-prepare`, mục `branch.rows` và `branch.fidelity`](../results/bank-prepare.json)
 
 ## Phần A: ngân sách SLO
 
